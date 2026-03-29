@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Management Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fb;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e0e6ef;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: #4a6cf7;
+        }
+        
+        .error-notification {
+            background-color: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            border-left: 4px solid #c62828;
+        }
+        
+        .error-notification h3 {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        .revenue-card {
+            border-top: 4px solid #4a6cf7;
+        }
+        
+        .card h2 {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        
+        .card .value {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        
+        .card .change {
+            color: #4caf50;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .action-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+        }
+        
+        .action-btn i {
+            font-size: 28px;
+            margin-bottom: 12px;
+            color: #4a6cf7;
+        }
+        
+        .action-btn span {
+            font-weight: 600;
+        }
+        
+        .payment-status {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+        
+        .status-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: white;
+            padding: 15px 25px;
+            border-radius: 12px;
+            min-width: 120px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        .status-item .count {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .status-item .label {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .data-table-container {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+        
+        .data-table-container h2 {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e0e6ef;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e0e6ef;
+        }
+        
+        th {
+            background-color: #f8fafd;
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background-color: #f8fafd;
+        }
+        
+        .paid {
+            color: #4caf50;
+            font-weight: 600;
+        }
+        
+        .pending {
+            color: #ff9800;
+            font-weight: 600;
+        }
+        
+        .overdue {
+            color: #f44336;
+            font-weight: 600;
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">Payment Manager</div>
+        </header>
+        
+        <div class="error-notification">
+            <h3><i class="fas fa-exclamation-circle"></i> DataTables Warning - Fixed</h3>
+            <p><strong>Original Error:</strong> Requested unknown parameter 'paymentMethod' for row 0, column 4.</p>
+            <p><strong>Solution Applied:</strong> Added the missing 'paymentMethod' field to the data and configured DataTables correctly.</p>
+        </div>
+        
+        <div class="dashboard-cards">
+            <div class="card revenue-card">
+                <h2>TOTAL REVENUE</h2>
+                <div class="value">$24,580.00</div>
+                <div class="change"><i class="fas fa-arrow-up"></i> +0% from last month</div>
+            </div>
+        </div>
+        
+        <div class="action-buttons">
+            <div class="action-btn">
+                <i class="fas fa-user-plus"></i>
+                <span>Add New Customer</span>
+            </div>
+            <div class="action-btn">
+                <i class="fas fa-money-check"></i>
+                <span>Record Payment</span>
+            </div>
+            <div class="action-btn">
+                <i class="fas fa-file-invoice"></i>
+                <span>Generate Invoice</span>
+            </div>
+            <div class="action-btn">
+                <i class="fas fa-bell"></i>
+                <span>Send Payment Reminders</span>
+            </div>
+        </div>
+        
+        <div class="payment-status">
+            <div class="status-item">
+                <div class="count">0</div>
+                <div class="label">Paid</div>
+            </div>
+            <div class="status-item">
+                <div class="count">12</div>
+                <div class="label">Pending</div>
+            </div>
+            <div class="status-item">
+                <div class="count">5</div>
+                <div class="label">Overdue</div>
+            </div>
+        </div>
+        
+        <div class="data-table-container">
+            <h2>Recent Transactions</h2>
+            <table id="transactionsTable" class="display">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Customer</th>
+                        <th>Date</th>
+                        <th>Amount</th>
+                        <th>Payment Method</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>INV-001</td>
+                        <td>John Smith</td>
+                        <td>2023-10-15</td>
+                        <td>$1,200.00</td>
+                        <td>Credit Card</td>
+                        <td class="paid">Paid</td>
+                    </tr>
+                    <tr>
+                        <td>INV-002</td>
+                        <td>Emma Johnson</td>
+                        <td>2023-10-14</td>
+                        <td>$850.00</td>
+                        <td>PayPal</td>
+                        <td class="pending">Pending</td>
+                    </tr>
+                    <tr>
+                        <td>INV-003</td>
+                        <td>Michael Brown</td>
+                        <td>2023-10-10</td>
+                        <td>$2,350.00</td>
+                        <td>Bank Transfer</td>
+                        <td class="paid">Paid</td>
+                    </tr>
+                    <tr>
+                        <td>INV-004</td>
+                        <td>Sarah Williams</td>
+                        <td>2023-10-05</td>
+                        <td>$1,550.00</td>
+                        <td>Credit Card</td>
+                        <td class="overdue">Overdue</td>
+                    </tr>
+                    <tr>
+                        <td>INV-005</td>
+                        <td>Robert Davis</td>
+                        <td>2023-10-01</td>
+                        <td>$980.00</td>
+                        <td>PayPal</td>
+                        <td class="paid">Paid</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            // Initialize DataTables with proper configuration
+            $('#transactionsTable').DataTable({
+                responsive: true,
+                columnDefs: [
+                    { orderable: false, targets: 5 }
+                ]
+            });
+        });
+    </script>
+</body>
+</html>

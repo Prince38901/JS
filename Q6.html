@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>NotesApp</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body { font-family: Arial, sans-serif; background: #f8f9fa; margin: 0; padding: 0; }
+    .navbar { background: #007bff; color: #fff; padding: 1rem; display: flex; justify-content: space-between; }
+    .navbar button { background: transparent; border: 1px solid #fff; color: #fff; padding: 0.5rem 1rem; margin-left: 0.5rem; cursor: pointer; }
+    .container { max-width: 800px; margin: 2rem auto; }
+    .card { background: #fff; border: 1px solid #dee2e6; border-radius: 0.25rem; margin-bottom: 1rem; padding: 1rem; }
+    .card h5 { margin: 0 0 0.5rem; }
+    .card-buttons button { margin-right: 0.5rem; }
+    .btn { padding: 0.5rem 1rem; border: none; border-radius: 0.25rem; cursor: pointer; }
+    .btn-primary { background: #007bff; color: #fff; }
+    .btn-success { background: #28a745; color: #fff; }
+    .btn-warning { background: #ffc107; color: #212529; }
+    .btn-danger  { background: #dc3545; color: #fff; }
+    .modal-backdrop { position: fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); }
+    .modal { position: fixed; top:50%; left:50%; transform: translate(-50%, -50%); background:#fff; padding:1rem; border-radius:0.25rem; width: 90%; max-width: 400px; }
+    .modal h5 { margin-top: 0; }
+    .form-control, .form-select { width:100%; padding:0.5rem; margin-bottom:1rem; border:1px solid #ced4da; border-radius:0.25rem; }
+    .alert { padding: 0.75rem 1rem; margin-bottom: 1rem; border: 1px solid transparent; border-radius: 0.25rem; }
+    .alert-info { background: #e9f7fd; border-color: #bee5eb; color: #0c5460; }
+  </style>
+</head>
+<body>
+  <div class="navbar">
+    <div>NotesApp</div>
+    <div>
+      <button id="loginBtn">Login</button>
+      <button id="registerBtn">Register</button>
+    </div>
+  </div>
+  <div class="container" id="app"></div>
+  <div id="modalContainer"></div>
+
+  <script>
+    const STORAGE_KEY = 'notesapp_data';
+    let state = loadState();
+
+    function loadState() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      return saved ? JSON.parse(saved) : { user: null, notes: [] };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function calculatePrice(tier) {
+      if (tier === 'standard') return 9.99;
+      if (tier === 'premium') return 19.99;
+      return 0;
+    }
+
+    function showRegister() {
+      modal(`
+        <h5>Register</h5>
+        <input id="name" class="form-control" placeholder="Name"/>
+        <input id="email" class="form-control" placeholder="Email"/>
+        <input id="password" type="password" class="form-control" placeholder="Password"/>
+        <select id="tier" class="form-select">
+          <option value="free">Free</option>
+          <option value="standard">Standard</option>
+          <option value="premium">Premium</option>
+        </select>
+        <button onclick="register()" class="btn btn-primary">Submit</button>
+      `);
+    }
+
+    function showLogin() {
+      modal(`
+        <h5>Login</h5>
+        <input id="email" class="form-control" placeholder="Email"/>
+        <input id="password" type="password" class="form-control" placeholder="Password"/>
+        <button onclick="login()" class="btn btn-primary">Login</button>
+      `);
+    }
+
+    function modal(html) {
+      document.getElementById('modalContainer').innerHTML =
+        `<div class="modal-backdrop"></div>
+         <div class="modal">${html}</div>`;
+    }
+
+    function closeModal() {
+      document.getElementById('modalContainer').innerHTML = '';
+    }
+
+    function register() {
+      const name = document.getElementById('name').value;
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const tier = document.getElementById('tier').value;
+      state.user = { name, email, password, tier, price: calculatePrice(tier) };
+      state.notes = [];
+      saveState();
+      closeModal();
+      renderApp();
+    }
+
+    function login() {
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      if (state.user && state.user.email === email && state.user.password === password) {
+        closeModal();
+        renderApp();
+      } else {
+        alert('Invalid credentials');
+      }
+    }
+
+    function logout() {
+      state.user = null;
+      saveState();
+      renderApp();
+    }
+
+    function renderApp() {
+      const app = document.getElementById('app');
+      if (!state.user) {
+        app.innerHTML = '';
+        document.getElementById('loginBtn').onclick = showLogin;
+        document.getElementById('registerBtn').onclick = showRegister;
+      } else {
+        document.getElementById('loginBtn').onclick = logout;
+        document.getElementById('loginBtn').textContent = 'Logout';
+        document.getElementById('registerBtn').style.display = 'none';
+        app.innerHTML = `
+          <div class="alert alert-info">
+            ${state.user.name} — Tier: <strong>${state.user.tier}</strong> — Price: <strong>$${state.user.price.toFixed(2)}/mo</strong>
+          </div>
+          ${state.notes.map((n,i) => `
+            <div class="card">
+              <h5>${n.title}</h5>
+              <p>${n.content}</p>
+              <div class="card-buttons">
+                <button class="btn btn-warning" onclick="editNote(${i})">Edit</button>
+                <button class="btn btn-danger" onclick="deleteNote(${i})">Delete</button>
+              </div>
+            </div>
+          `).join('')}
+          <button class="btn btn-success" onclick="newNote()">New Note</button>
+        `;
+      }
+    }
+
+    function newNote() {
+      modal(`
+        <h5>New Note</h5>
+        <input id="nt" class="form-control" placeholder="Title"/>
+        <textarea id="nc" class="form-control" placeholder="Content"></textarea>
+        <button onclick="createNote()" class="btn btn-primary">Save</button>
+      `);
+    }
+
+    function createNote() {
+      const title = document.getElementById('nt').value;
+      const content = document.getElementById('nc').value;
+      state.notes.push({ title, content });
+      saveState();
+      closeModal();
+      renderApp();
+    }
+
+    function editNote(index) {
+      const note = state.notes[index];
+      modal(`
+        <h5>Edit Note</h5>
+        <input id="et" class="form-control" value="${note.title}"/>
+        <textarea id="ec" class="form-control">${note.content}</textarea>
+        <button onclick="updateNote(${index})" class="btn btn-primary">Update</button>
+      `);
+    }
+
+    function updateNote(index) {
+      state.notes[index].title = document.getElementById('et').value;
+      state.notes[index].content = document.getElementById('ec').value;
+      saveState();
+      closeModal();
+      renderApp();
+    }
+
+    function deleteNote(index) {
+      if (confirm('Delete this note?')) {
+        state.notes.splice(index, 1);
+        saveState();
+        renderApp();
+      }
+    }
+
+    // Initial render
+    renderApp();
+  </script>
+</body>
+</html>

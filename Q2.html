@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Commerce Customer Notes Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .sidebar {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .main-content {
+            background-color: #f8f9fa;
+            min-height: 100vh;
+        }
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1.5rem;
+        }
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+        }
+        .status-paid {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .status-due {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .status-partial {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        .customer-card {
+            transition: transform 0.2s ease-in-out;
+        }
+        .customer-card:hover {
+            transform: translateY(-5px);
+        }
+        .nav-link {
+            color: rgba(255, 255, 255, 0.8) !important;
+            transition: all 0.3s ease;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: white !important;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
+        .stats-card {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            color: white;
+        }
+        .stats-card.success {
+            background: linear-gradient(135deg, #55a3ff 0%, #003d82 100%);
+        }
+        .stats-card.warning {
+            background: linear-gradient(135deg, #feca57 0%, #ff9ff3 100%);
+        }
+        .modal-content {
+            border-radius: 15px;
+        }
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        .btn-custom {
+            border-radius: 25px;
+            padding: 10px 25px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+        }
+        .btn-custom:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-2 sidebar p-3">
+                <div class="text-center mb-4">
+                    <i class="fas fa-store-alt fa-3x mb-2"></i>
+                    <h4>E-Notes</h4>
+                    <small>Customer Management</small>
+                </div>
+                
+                <ul class="nav flex-column">
+                    <li class="nav-item mb-2">
+                        <a class="nav-link active" href="#" onclick="showSection('dashboard')">
+                            <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" href="#" onclick="showSection('customers')">
+                            <i class="fas fa-users me-2"></i> Customers
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" href="#" onclick="showSection('transactions')">
+                            <i class="fas fa-exchange-alt me-2"></i> Transactions
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" href="#" onclick="showSection('reports')">
+                            <i class="fas fa-chart-bar me-2"></i> Reports
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-10 main-content p-4">
+                <!-- Dashboard Section -->
+                <div id="dashboard" class="content-section">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2><i class="fas fa-tachometer-alt me-2"></i>Dashboard</h2>
+                        <button class="btn btn-primary btn-custom" onclick="showAddCustomerModal()">
+                            <i class="fas fa-plus me-2"></i>Add Customer
+                        </button>
+                    </div>
+
+                    <!-- Statistics Cards -->
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <div class="card stats-card">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-users fa-2x mb-2"></i>
+                                    <h3 id="totalCustomers">0</h3>
+                                    <p>Total Customers</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card stats-card success">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-check-circle fa-2x mb-2"></i>
+                                    <h3 id="paidCustomers">0</h3>
+                                    <p>Paid Customers</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card stats-card warning">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-exclamation-triangle fa-2x mb-2"></i>
+                                    <h3 id="dueCustomers">0</h3>
+                                    <p>Due Customers</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card stats-card">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-dollar-sign fa-2x mb-2"></i>
+                                    <h3 id="totalRevenue">$0</h3>
+                                    <p>Total Revenue</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Customers -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-clock me-2"></i>Recent Customers</h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="recentCustomers" class="row">
+                                <!-- Recent customers will be populated here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Customers Section -->
+                <div id="customers" class="content-section" style="display: none;">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2><i class="fas fa-users me-2"></i>Customer Management</h2>
+                        <div>
+                            <select class="form-select d-inline-block w-auto me-2" id="statusFilter" onchange="filterCustomers()">
+                                <option value="all">All Status</option>
+                                <option value="paid">Paid</option>
+                                <option value="due">Due</option>
+                                <option value="partial">Partial</option>
+                            </select>
+                            <button class="btn btn-primary btn-custom" onclick="showAddCustomerModal()">
+                                <i class="fas fa-plus me-2"></i>Add Customer
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="customersList" class="row">
+                        <!-- Customers will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Transactions Section -->
+                <div id="transactions" class="content-section" style="display: none;">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2><i class="fas fa-exchange-alt me-2"></i>Transaction History</h2>
+                        <button class="btn btn-success btn-custom" onclick="showAddTransactionModal()">
+                            <i class="fas fa-plus me-2"></i>Add Transaction
+                        </button>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Customer</th>
+                                            <th>Type</th>
+                                            <th>Amount</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="transactionsList">
+                                        <!-- Transactions will be populated here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reports Section -->
+                <div id="reports" class="content-section" style="display: none;">
+                    <h2><i class="fas fa-chart-bar me-2"></i>Reports & Analytics</h2>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fas fa-pie-chart me-2"></i>Payment Status Distribution</h5>
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="statusChart" width="400" height="200"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fas fa-line-chart me-2"></i>Monthly Revenue</h5>
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="revenueChart" width="400" height="200"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Customer Modal -->
+    <div class="modal fade" id="addCustomerModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-user-plus me-2"></i>Add New Customer</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="customerForm">
+                        <div class="mb-3">
+                            <label class="form-label">Customer Name</label>
+                            <input type="text" class="form-control" id="customerName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" id="customerEmail" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Phone</label>
+                            <input type="tel" class="form-control" id="customerPhone" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Rate (per unit)</label>
+                            <input type="number" class="form-control" id="customerRate" step="0.01" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Total Amount</label>
+                            <input type="number" class="form-control" id="totalAmount" step="0.01" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Paid Amount</label>
+                            <input type="number" class="form-control" id="paidAmount" step="0.01" value="0">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Notes</label>
+                            <textarea class="form-control" id="customerNotes" rows="3"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary btn-custom" onclick="addCustomer()">Add Customer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Customer Modal -->
+    <div class="modal fade" id="editCustomerModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-user-edit me-2"></i>Edit Customer</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editCustomerForm">
+                        <input type="hidden" id="editCustomerId">
+                        <div class="mb-3">
+                            <label class="form-label">Customer Name</label>
+                            <input type="text" class="form-control" id="editCustomerName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" id="editCustomerEmail" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Phone</label>
+                            <input type="tel" class="form-control" id="editCustomerPhone" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Rate (per unit)</label>
+                            <input type="number" class="form-control" id="editCustomerRate" step="0.01" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Total Amount</label>
+                            <input type="number" class="form-control" id="editTotalAmount" step="0.01" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Paid Amount</label>
+                            <input type="number" class="form-control" id="editPaidAmount" step="0.01">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Notes</label>
+                            <textarea class="form-control" id="editCustomerNotes" rows="3"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary btn-custom" onclick="updateCustomer()">Update Customer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Transaction Modal -->
+    <div class="modal fade" id="addTransactionModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-plus me-2"></i>Add Transaction</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="transactionForm">
+                        <div class="mb-3">
+                            <label class="form-label">Customer</label>
+                            <select class="form-select" id="transactionCustomer" required>
+                                <option value="">Select Customer</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Transaction Type</label>
+                            <select class="form-select" id="transactionType" required>
+                                <option value="payment">Payment Received</option>
+                                <option value="refund">Refund</option>
+                                <option value="adjustment">Adjustment</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Amount</label>
+                            <input type="number" class="form-control" id="transactionAmount" step="0.01" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Date</label>
+                            <input type="date" class="form-control" id="transactionDate" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            <textarea class="form-control" id="transactionDescription" rows="3"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-success btn-custom" onclick="addTransaction()">Add Transaction</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Data Storage (using localStorage for persistence)
+        let customers = JSON.parse(localStorage.getItem('customers')) || [];
+        let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+        let nextCustomerId = parseInt(localStorage.getItem('nextCustomerId')) || 1;
+        let nextTransactionId = parseInt(localStorage.getItem('nextTransactionId')) || 1;
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSampleData();
+            updateDashboard();
+            renderCustomers();
+            renderTransactions();
+            populateCustomerDropdown();
+        });
+
+        // Load sample data if no data exists
+        function loadSampleData() {
+            if (customers.length === 0) {
+                customers = [
+                    {
+                        id: 1,
+                        name: "John Doe",
+                        email: "john@example.com",
+                        phone: "+1-555-0123",
+                        rate: 25.50,
+                        totalAmount: 1500.00,
+                        paidAmount: 1500.00,
+                        notes: "Premium customer - always pays on time",
+                        createdAt: "2024-01-15",
+                        status: "paid"
+                    },
+                    {
+                        id: 2,
+                        name: "Jane Smith",
+                        email: "jane@example.com",
+                        phone: "+1-555-0124",
+                        rate: 30.00,
+                        totalAmount: 2400.00,
+                        paidAmount: 1200.00,
+                        notes: "Regular customer - partial payment made",
+                        createdAt: "2024-02-01",
+                        status: "partial"
+                    },
+                    {
+                        id: 3,
+                        name: "Bob Johnson",
+                        email: "bob@example.com",
+                        phone: "+1-555-0125",
+                        rate: 22.75,
+                        totalAmount: 910.00,
+                        paidAmount: 0.00,
+                        notes: "New customer - payment pending",
+                        createdAt: "2024-02-15",
+                        status: "due"
+                    }
+                ];
+                nextCustomerId = 4;
+                saveData();
+            }
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('customers', JSON.stringify(customers));
+            localStorage.setItem('transactions', JSON.stringify(transactions));
+            localStorage.setItem('nextCustomerId', nextCustomerId.toString());
+            localStorage.setItem('nextTransactionId', nextTransactionId.toString());
+        }
+
+        // Navigation
+        function showSection(section) {
+            // Hide all sections
+            document.querySelectorAll('.content-section').forEach(el => {
+                el.style.display = 'none';
+            });
+            
+            // Remove active class from all nav links
+            document.querySelectorAll('.nav-link').forEach(el => {
+                el.classList.remove('active');
+            });
+            
+            // Show selected section and activate nav link
+            document.getElementById(section).style.display = 'block';
+            event.target.classList.add('active');
+
+            // Refresh content based on section
+            if (section === 'dashboard') {
+                updateDashboard();
+            } else if (section === 'customers') {
+                renderCustomers();
+            } else if (section === 'transactions') {
+                renderTransactions();
+            } else if (section === 'reports') {
+                renderCharts();
+            }
+        }
+
+        // Update Dashboard Statistics
+        function updateDashboard() {
+            const totalCustomers = customers.length;
+            const paidCustomers = customers.filter(c => c.status === 'paid').length;
+            const dueCustomers = customers.filter(c => c.status === 'due').length;
+            const totalRevenue = customers.reduce((sum, c) => sum + c.paidAmount, 0);
+
+            document.getElementById('totalCustomers').textContent = totalCustomers;
+            document.getElementById('paidCustomers').textContent = paidCustomers;
+            document.getElementById('dueCustomers').textContent = dueCustomers;
+            document.getElementById('totalRevenue').textContent = '$' + totalRevenue.toFixed(2);
+
+            // Render recent customers
+            renderRecentCustomers();
+        }
+
+        // Render Recent Customers
+        function renderRecentCustomers() {
+            const recentCustomers = customers
+                .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+                .slice(0, 3);
+
+            const container = document.getElementById('recentCustomers');
+            container.innerHTML = recentCustomers.map(customer => `
+                <div class="col-md-4">
+                    <div class="card customer-card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h6 class="card-title">${customer.name}</h6>
+                                    <p class="text-muted small">${customer.email}</p>
+                                </div>
+                                <span class="badge ${getStatusBadgeClass(customer.status)}">${customer.status}</span>
+                            </div>
+                            <div class="mt-2">
+                                <small class="text-muted">Rate: $${customer.rate.toFixed(2)}</small><br>
+                                <small class="text-muted">Total: $${customer.totalAmount.toFixed(2)}</small><br>
+                                <small class="text-muted">Paid: $${customer.paidAmount.toFixed(2)}</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Get status badge class
+        function getStatusBadgeClass(status) {
+            switch(status) {
+                case 'paid': return 'bg-success';
+                case 'due': return 'bg-danger';
+                case 'partial': return 'bg-warning text-dark';
+                default: return 'bg-secondary';
+            }
+        }
+
+        // Calculate customer status
+        function calculateStatus(totalAmount, paidAmount) {
+            if (paidAmount >= totalAmount) return 'paid';
+            if (paidAmount > 0) return 'partial';
+            return 'due';
+        }
+
+        // Render Customers List
+        function renderCustomers() {
+            const container = document.getElementById('customersList');
+            const filteredCustomers = filterCustomersByStatus();
+            
+            container.innerHTML = filteredCustomers.map(customer => `
+                <div class="col-md-6 mb-3">
+                    <div class="card customer-card ${customer.status === 'due' ? 'status-due' : customer.status === 'paid' ? 'status-paid' : 'status-partial'}">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h5 class="card-title">${customer.name}</h5>
+                                    <p class="text-muted">${customer.email}</p>
+                                    <p class="text-muted">${customer.phone}</p>
+                                </div>
+                                <span class="badge ${getStatusBadgeClass(customer.status)}">${customer.status.toUpperCase()}</span>
+                            </div>
+                            
+                            <div class="row mt-3">
+                                <div class="col-6">
+                                    <small class="text-muted">Rate per unit:</small><br>
+                                    <strong>$${customer.rate.toFixed(2)}</strong>
+                                </div>
+                                <div class="col-6">
+                                    <small class="text-muted">Total Amount:</small><br>
+                                    <strong>$${customer.totalAmount.toFixed(2)}</strong>
+                                </div>
+                            </div>
+                            
+                            <div class="row mt-2">
+                                <div class="col-6">
+                                    <small class="text-muted">Paid:</small><br>
+                                    <strong class="text-success">$${customer.paidAmount.toFixed(2)}</strong>
+                                </div>
+                                <div class="col-6">
+                                    <small class="text-muted">Due:</small><br>
+                                    <strong class="text-danger">$${(customer.totalAmount - customer.paidAmount).toFixed(2)}</strong>
+                                </div>
+                            </div>
+                            
+                            ${customer.notes ? `<div class="mt-2"><small class="text-muted">Notes: ${customer.notes}</small></div>` : ''}
+                            
+                            <div class="mt-3">
+                                <button class="btn btn-sm btn-outline-primary me-2" onclick="editCustomer(${customer.id})">
+                                    <i class="fas fa-edit"></i> Edit
+                                </button>
+                                <button class="btn btn-sm btn-outline-success me-2" onclick="addPayment(${customer.id})">
+                                    <i class="fas fa-dollar-sign"></i> Payment
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger" onclick="deleteCustomer(${customer.id})">
+                                    <i class="fas fa-trash"></i> Delete
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Filter customers by status
+        function filterCustomersByStatus() {
+            const filter = document.getElementById('statusFilter').value;
+            if (filter === 'all') return customers;
+            return customers.filter(customer => customer.status === filter);
+        }
+
+        // Filter customers function
+        function filterCustomers() {
+            renderCustomers();
+        }
+
+        // Show Add Customer Modal
+        function showAddCustomerModal() {
+            document.getElementById('customerForm').reset();
+            new bootstrap.Modal(document.getElementById('addCustomerModal')).show();
+        }
+
+        // Add Customer
+        function addCustomer() {
+            const form = document.getElementById('customerForm');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            const totalAmount = parseFloat(document.getElementById('totalAmount').value);
+            const paidAmount = parseFloat(document.getElementById('paidAmount').value);
+
+            const customer = {
+                id: nextCustomerId++,
+                name: document.getElementById('customerName').value,
+                email: document.getElementById('customerEmail').value,
+                phone: document.getElementById('customerPhone').value,
+                rate: parseFloat(document.getElementById('customerRate').value),
+                totalAmount: totalAmount,
+                paidAmount: paidAmount,
+                notes: document.getElementById('customerNotes').value,
+                createdAt: new Date().toISOString().split('T')[0],
+                status: calculateStatus(totalAmount, paidAmount)
+            };
+
+            customers.push(customer);
+            saveData();
+            
+            bootstrap.Modal.getInstance(document.getElementById('addCustomerModal')).hide();
+            updateDashboard();
+            renderCustomers();
+            populateCustomerDropdown();
+            
+            showAlert('Customer added successfully!', 'success');
+        }
+
+        // Edit Customer
+        function editCustomer(id) {
+            const customer = customers.find(c => c.id === id);
+            if (!customer) return;
+
+            document.getElementById('editCustomerId').value = customer.id;
+            document.getElementById('editCustomerName').value = customer.name;
+            document.getElementById('editCustomerEmail').value = customer.email;
+            document.getElementById('editCustomerPhone').value = customer.phone;
+            document.getElementById('editCustomerRate').value = customer.rate;
+            document.getElementById('editTotalAmount').value = customer.totalAmount;
+            document.getElementById('editPaidAmount').value = customer.paidAmount;
+            document.getElementById('editCustomerNotes').value = customer.notes;
+
+            new bootstrap.Modal(document.getElementById('editCustomerModal')).show();
+        }
+
+        // Update Customer
+        function updateCustomer() {
+            const form = document.getElementById('editCustomerForm');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            const id = parseInt(document.getElementById('editCustomerId').value);
+            const customer = customers.find(c => c.id === id);
+            
+            if (customer) {
+                const totalAmount = parseFloat(document.getElementById('editTotalAmount').value);
+                const paidAmount = parseFloat(document.getElementById('editPaidAmount').value);
+
+                customer.name = document.getElementById('editCustomerName').value;
+                customer.email = document.getElementById('editCustomerEmail').value;
+                customer.phone = document.getElementById('editCustomerPhone').value;
+                customer.rate = parseFloat(document.getElementById('editCustomerRate').value);
+                customer.totalAmount = totalAmount;
+                customer.paidAmount = paidAmount;
+                customer.notes = document.getElementById('editCustomerNotes').value;
+                customer.status = calculateStatus(totalAmount, paidAmount);
+
+                saveData();
+                bootstrap.Modal.getInstance(document.getElementById('editCustomerModal')).hide();
+                updateDashboard();
+                renderCustomers();
+                populateCustomerDropdown();
+                
+                showAlert('Customer updated successfully!', 'success');
+            }
+        }
+
+        // Delete Customer
+        function deleteCustomer(id) {
+            if (confirm('Are you sure you want to delete this customer?')) {
+                customers = customers.filter(c => c.id !== id);
+                saveData();
+                updateDashboard();
+                renderCustomers();
+                populateCustomerDropdown();
+                showAlert('Customer deleted successfully!', 'success');
+            }
+        }
+
+        // Add Payment (Quick Payment)
+        function addPayment(customerId) {
+            const customer = customers.find(c => c.id === customerId);
+            if (!customer) return;
+
+            const remainingAmount = customer.totalAmount - customer.paidAmount;
+            const amount = prompt(`Enter payment amount for ${customer.name}\nRemaining balance: $${remainingAmount.toFixed(2)}`, remainingAmount.toFixed(2));
+            
+            if (amount && !isNaN(amount) && parseFloat(amount) > 0) {
+                const paymentAmount = parseFloat(amount);
+                customer.paidAmount += paymentAmount;
+                customer.status = calculateStatus(customer.totalAmount, customer.paidAmount);
+
+                // Add transaction record
+                const transaction = {
+                    id: nextTransactionId++,
+                    customerId: customerId,
+                    customerName: customer.name,
+                    type: 'payment',
+                    amount: paymentAmount,
+                    date: new Date().toISOString().split('T')[0],
+                    description: 'Quick payment entry'
+                };
+                transactions.push(transaction);
+
+                saveData();
+                updateDashboard();
+                renderCustomers();
+                renderTransactions();
+                showAlert('Payment recorded successfully!', 'success');
+            }
+        }
+
+        // Show Add Transaction Modal
+        function showAddTransactionModal() {
+            document.getElementById('transactionForm').reset();
+            document.getElementById('transactionDate').value = new Date().toISOString().split('T')[0];
+            populateCustomerDropdown();
+            new bootstrap.Modal(document.getElementById('addTransactionModal')).show();
+        }
+
+        // Populate Customer Dropdown
+        function populateCustomerDropdown() {
+            const dropdown = document.getElementById('transactionCustomer');
+            dropdown.innerHTML = '<option value="">Select Customer</option>' +
+                customers.map(customer => 
+                    `<option value="${customer.id}">${customer.name} - $${(customer.totalAmount - customer.paidAmount).toFixed(2)} due</option>`
+                ).join('');
+        }
+
+        // Add Transaction
+        function addTransaction() {
+            const form = document.getElementById('transactionForm');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            const customerId = parseInt(document.getElementById('transactionCustomer').value);
+            const customer = customers.find(c => c.id === customerId);
+            const type = document.getElementById('transactionType').value;
+            const amount = parseFloat(document.getElementById('transactionAmount').value);
+
+            const transaction = {
+                id: nextTransactionId++,
+                customerId: customerId,
+                customerName: customer.name,
+                type: type,
+                amount: amount,
+                date: document.getElementById('transactionDate').value,
+                description: document.getElementById('transactionDescription').value
+            };
+
+            transactions.push(transaction);
+
+            // Update customer balance based on transaction type
+            if (type === 'payment') {
+                customer.paidAmount += amount;
+            } else if (type === 'refund') {
+                customer.paidAmount -= amount;
+            }
+            
+            customer.status = calculateStatus(customer.totalAmount, customer.paidAmount);
+
+            saveData();
+            bootstrap.Modal.getInstance(document.getElementById('addTransactionModal')).hide();
+            updateDashboard();
+            renderCustomers();
+            renderTransactions();
+            showAlert('Transaction added successfully!', 'success');
+        }
+
+        // Render Transactions
+        function renderTransactions() {
+            const tbody = document.getElementById('transactionsList');
+            const sortedTransactions = transactions.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            tbody.innerHTML = sortedTransactions.map(transaction => `
+                <tr>
+                    <td>${new Date(transaction.date).toLocaleDateString()}</td>
+                    <td>${transaction.customerName}</td>
+                    <td><span class="badge ${getTransactionBadgeClass(transaction.type)}">${transaction.type}</span></td>
+                    <td>$${transaction.amount.toFixed(2)}</td>
+                    <td><span class="badge bg-success">Completed</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteTransaction(${transaction.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Get transaction badge class
+        function getTransactionBadgeClass(type) {
+            switch(type) {
+                case 'payment': return 'bg-success';
+                case 'refund': return 'bg-warning text-dark';
+                case 'adjustment': return 'bg-info';
+                default: return 'bg-secondary';
+            }
+        }
+
+        // Delete Transaction
+        function deleteTransaction(id) {
+            if (confirm('Are you sure you want to delete this transaction?')) {
+                const transaction = transactions.find(t => t.id === id);
+                if (transaction) {
+                    const customer = customers.find(c => c.id === transaction.customerId);
+                    if (customer) {
+                        // Reverse the transaction
+                        if (transaction.type === 'payment') {
+                            customer.paidAmount -= transaction.amount;
+                        } else if (transaction.type === 'refund') {
+                            customer.paidAmount += transaction.amount;
+                        }
+                        customer.status = calculateStatus(customer.totalAmount, customer.paidAmount);
+                    }
+                }
+                
+                transactions = transactions.filter(t => t.id !== id);
+                saveData();
+                updateDashboard();
+                renderCustomers();
+                renderTransactions();
+                showAlert('Transaction deleted successfully!', 'success');
+            }
+        }
+
+        // Render Charts
+        function renderCharts() {
+            renderStatusChart();
+            renderRevenueChart();
+        }
+
+        // Render Status Chart
+        function renderStatusChart() {
+            const ctx = document.getElementById('statusChart').getContext('2d');
+            const statusCounts = {
+                paid: customers.filter(c => c.status === 'paid').length,
+                due: customers.filter(c => c.status === 'due').length,
+                partial: customers.filter(c => c.status === 'partial').length
+            };
+
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Paid', 'Due', 'Partial'],
+                    datasets: [{
+                        data: [statusCounts.paid, statusCounts.due, statusCounts.partial],
+                        backgroundColor: ['#28a745', '#dc3545', '#ffc107']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+        }
+
+        // Render Revenue Chart
+        function renderRevenueChart() {
+            const ctx = document.getElementById('revenueChart').getContext('2d');
+            
+            // Sample monthly data - in real app, this would be calculated from actual data
+            const monthlyRevenue = [1200, 1800, 1500, 2200, 1900, 2500];
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: months,
+                    datasets: [{
+                        label: 'Revenue',
+                        data: monthlyRevenue,
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return '$' + value;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Show Alert
+        function showAlert(message, type = 'info') {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+            alertDiv.style.top = '20px';
+            alertDiv.style.right = '20px';
+            alertDiv.style.zIndex = '9999';
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            document.body.appendChild(alertDiv);
+
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.parentNode.removeChild(alertDiv);
+                }
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

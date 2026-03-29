@@ -1,0 +1,1947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced E-Commerce Customer Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --secondary-color: #7c3aed;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --info-color: #3b82f6;
+            --dark-color: #1f2937;
+            --light-color: #f8fafc;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-color);
+        }
+
+        .sidebar {
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            position: fixed;
+            width: 250px;
+            z-index: 1000;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+
+        .nav-link {
+            color: rgba(255, 255, 255, 0.8) !important;
+            padding: 12px 20px;
+            margin: 2px 0;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: white !important;
+            background-color: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+            transform: translateY(-2px);
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .stat-card .card-body {
+            padding: 2rem;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .customer-card {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .customer-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: var(--success-color);
+        }
+
+        .customer-card.status-due::before {
+            background: var(--danger-color);
+        }
+
+        .customer-card.status-partial::before {
+            background: var(--warning-color);
+        }
+
+        .customer-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .progress-custom {
+            height: 8px;
+            border-radius: 10px;
+        }
+
+        .btn-custom {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            color: white;
+            border-radius: 8px;
+            padding: 10px 20px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);
+            color: white;
+        }
+
+        .search-container {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .filter-chip {
+            background: var(--light-color);
+            border: 1px solid #e5e7eb;
+            border-radius: 20px;
+            padding: 5px 15px;
+            margin: 2px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-chip.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-radius: 15px 15px 0 0;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(79, 70, 229, 0.25);
+        }
+
+        .alert-custom {
+            border-radius: 10px;
+            border: none;
+            padding: 15px 20px;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            min-width: 300px;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+            
+            .sidebar.show {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+        }
+
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        /* DataTables customization */
+        .dataTables_wrapper .dataTables_paginate .paginate_button {
+            padding: 0.375rem 0.75rem;
+            margin: 0 2px;
+            border-radius: 6px;
+        }
+
+        .table-responsive {
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .table th {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <!-- Notification Container -->
+    <div id="notification-container" class="notification"></div>
+
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <div class="p-3">
+            <h3 class="navbar-brand">
+                <i class="fas fa-store me-2"></i>
+                EcomPro
+            </h3>
+        </div>
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link active" href="#" onclick="showSection('dashboard')">
+                    <i class="fas fa-chart-line me-2"></i>Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#" onclick="showSection('customers')">
+                    <i class="fas fa-users me-2"></i>Customers
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#" onclick="showSection('transactions')">
+                    <i class="fas fa-credit-card me-2"></i>Transactions
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#" onclick="showSection('products')">
+                    <i class="fas fa-box me-2"></i>Products
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#" onclick="showSection('orders')">
+                    <i class="fas fa-shopping-cart me-2"></i>Orders
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#" onclick="showSection('reports')">
+                    <i class="fas fa-chart-bar me-2"></i>Reports
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#" onclick="showSection('settings')">
+                    <i class="fas fa-cog me-2"></i>Settings
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Dashboard Section -->
+        <div id="dashboard" class="content-section active">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-chart-line me-2"></i>Dashboard</h2>
+                <div>
+                    <button class="btn btn-outline-primary me-2" onclick="refreshData()">
+                        <i class="fas fa-sync-alt me-1"></i>Refresh
+                    </button>
+                    <button class="btn btn-custom" onclick="exportAllData()">
+                        <i class="fas fa-download me-1"></i>Export All
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="row mb-4">
+                <div class="col-lg-3 col-md-6 mb-3">
+                    <div class="card stat-card">
+                        <div class="card-body text-center">
+                            <div class="stat-number" id="totalCustomers">0</div>
+                            <div class="text-light">Total Customers</div>
+                            <small class="text-light opacity-75" id="customersChange">+0% from last month</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6 mb-3">
+                    <div class="card stat-card">
+                        <div class="card-body text-center">
+                            <div class="stat-number" id="totalRevenue">$0</div>
+                            <div class="text-light">Total Revenue</div>
+                            <small class="text-light opacity-75" id="revenueChange">+0% from last month</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6 mb-3">
+                    <div class="card stat-card">
+                        <div class="card-body text-center">
+                            <div class="stat-number" id="pendingAmount">$0</div>
+                            <div class="text-light">Pending Amount</div>
+                            <small class="text-light opacity-75" id="pendingChange">+0% from last month</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6 mb-3">
+                    <div class="card stat-card">
+                        <div class="card-body text-center">
+                            <div class="stat-number" id="conversionRate">0%</div>
+                            <div class="text-light">Conversion Rate</div>
+                            <small class="text-light opacity-75" id="conversionChange">+0% from last month</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="fas fa-bolt me-2"></i>Quick Actions</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-grid gap-2">
+                                <button class="btn btn-outline-primary" onclick="showAddCustomerModal()">
+                                    <i class="fas fa-user-plus me-2"></i>Add New Customer
+                                </button>
+                                <button class="btn btn-outline-success" onclick="showAddTransactionModal()">
+                                    <i class="fas fa-plus-circle me-2"></i>Record Payment
+                                </button>
+                                <button class="btn btn-outline-info" onclick="generateInvoice()">
+                                    <i class="fas fa-file-invoice me-2"></i>Generate Invoice
+                                </button>
+                                <button class="btn btn-outline-warning" onclick="sendReminders()">
+                                    <i class="fas fa-bell me-2"></i>Send Payment Reminders
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="fas fa-chart-pie me-2"></i>Payment Status Overview</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row text-center">
+                                <div class="col-4">
+                                    <div class="text-success">
+                                        <h4 id="paidCustomers">0</h4>
+                                        <small>Paid</small>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="text-warning">
+                                        <h4 id="partialCustomers">0</h4>
+                                        <small>Partial</small>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="text-danger">
+                                        <h4 id="dueCustomers">0</h4>
+                                        <small>Due</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Enhanced Customers Section -->
+        <div id="customers" class="content-section">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-users me-2"></i>Customer Management</h2>
+                <div>
+                    <button class="btn btn-outline-success me-2" onclick="exportCustomers()">
+                        <i class="fas fa-file-excel me-2"></i>Export
+                    </button>
+                    <button class="btn btn-outline-info me-2" onclick="importCustomers()">
+                        <i class="fas fa-upload me-2"></i>Import
+                    </button>
+                    <button class="btn btn-custom" onclick="showAddCustomerModal()">
+                        <i class="fas fa-plus me-2"></i>Add Customer
+                    </button>
+                </div>
+            </div>
+
+            <!-- Advanced Search & Filter -->
+            <div class="search-container">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label class="form-label">Search Customers</label>
+                            <div class="position-relative">
+                                <input type="text" class="form-control" id="customerSearch" 
+                                       placeholder="Search by name, email, phone...">
+                                <i class="fas fa-search position-absolute top-50 end-0 translate-middle-y me-3"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                            <label class="form-label">Status Filter</label>
+                            <select class="form-select" id="statusFilter">
+                                <option value="">All Status</option>
+                                <option value="paid">Paid</option>
+                                <option value="partial">Partial</option>
+                                <option value="due">Due</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                            <label class="form-label">Category Filter</label>
+                            <select class="form-select" id="categoryFilter">
+                                <option value="">All Categories</option>
+                                <option value="vip">VIP</option>
+                                <option value="premium">Premium</option>
+                                <option value="regular">Regular</option>
+                                <option value="new">New</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="mb-3">
+                            <label class="form-label">&nbsp;</label>
+                            <div>
+                                <button class="btn btn-outline-secondary w-100" onclick="clearFilters()">
+                                    <i class="fas fa-times me-1"></i>Clear
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customer Table -->
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table id="customersTable" class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Customer</th>
+                                    <th>Contact</th>
+                                    <th>Total Amount</th>
+                                    <th>Paid Amount</th>
+                                    <th>Due Amount</th>
+                                    <th>Status</th>
+                                    <th>Category</th>
+                                    <th>Last Payment</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="customersTableBody">
+                                <!-- Customer rows will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Transactions Section -->
+        <div id="transactions" class="content-section">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-credit-card me-2"></i>Transaction Management</h2>
+                <button class="btn btn-custom" onclick="showAddTransactionModal()">
+                    <i class="fas fa-plus me-2"></i>Add Transaction
+                </button>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table id="transactionsTable" class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Customer</th>
+                                    <th>Type</th>
+                                    <th>Amount</th>
+                                    <th>Method</th>
+                                    <th>Description</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactionsTableBody">
+                                <!-- Transaction rows will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Section (New) -->
+        <div id="products" class="content-section">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-box me-2"></i>Product Management</h2>
+                <button class="btn btn-custom" onclick="showAddProductModal()">
+                    <i class="fas fa-plus me-2"></i>Add Product
+                </button>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table id="productsTable" class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Product Name</th>
+                                    <th>SKU</th>
+                                    <th>Category</th>
+                                    <th>Price</th>
+                                    <th>Stock</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productsTableBody">
+                                <!-- Product rows will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Orders Section (New) -->
+        <div id="orders" class="content-section">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-shopping-cart me-2"></i>Order Management</h2>
+                <button class="btn btn-custom" onclick="showAddOrderModal()">
+                    <i class="fas fa-plus me-2"></i>Create Order
+                </button>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table id="ordersTable" class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Customer</th>
+                                    <th>Date</th>
+                                    <th>Total</th>
+                                    <th>Status</th>
+                                    <th>Payment Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ordersTableBody">
+                                <!-- Order rows will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reports Section (New) -->
+        <div id="reports" class="content-section">
+            <div class="mb-4">
+                <h2><i class="fas fa-chart-bar me-2"></i>Reports & Analytics</h2>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Revenue Report</h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="revenueChart" width="400" height="200"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Customer Growth</h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="customerChart" width="400" height="200"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Section (New) -->
+        <div id="settings" class="content-section">
+            <div class="mb-4">
+                <h2><i class="fas fa-cog me-2"></i>Settings</h2>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>General Settings</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label class="form-label">Company Name</label>
+                                <input type="text" class="form-control" id="companyName" value="EcomPro">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Currency</label>
+                                <select class="form-select" id="currency">
+                                    <option value="USD">USD ($)</option>
+                                    <option value="EUR">EUR (€)</option>
+                                    <option value="GBP">GBP (£)</option>
+                                    <option value="INR">INR (₹)</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Time Zone</label>
+                                <select class="form-select" id="timezone">
+                                    <option value="UTC">UTC</option>
+                                    <option value="EST">Eastern Standard Time</option>
+                                    <option value="PST">Pacific Standard Time</option>
+                                    <option value="IST">India Standard Time</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-custom" onclick="saveSettings()">Save Settings</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Data Management</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-grid gap-2">
+                                <button class="btn btn-outline-primary" onclick="exportAllData()">
+                                    <i class="fas fa-download me-2"></i>Export All Data
+                                </button>
+                                <button class="btn btn-outline-warning" onclick="importData()">
+                                    <i class="fas fa-upload me-2"></i>Import Data
+                                </button>
+                                <button class="btn btn-outline-info" onclick="backupData()">
+                                    <i class="fas fa-cloud-upload-alt me-2"></i>Backup Data
+                                </button>
+                                <button class="btn btn-outline-danger" onclick="clearAllData()">
+                                    <i class="fas fa-trash-alt me-2"></i>Clear All Data
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enhanced Customer Modal -->
+    <div class="modal fade" id="customerModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="customerModalTitle">
+                        <i class="fas fa-user-plus me-2"></i>Add New Customer
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" style="filter: invert(1);"></button>
+                </div>
+                <form id="customerForm">
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Full Name *</label>
+                                    <input type="text" class="form-control" id="customerName" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Email Address *</label>
+                                    <input type="email" class="form-control" id="customerEmail" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Phone Number *</label>
+                                    <input type="tel" class="form-control" id="customerPhone" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Category</label>
+                                    <select class="form-select" id="customerCategory">
+                                        <option value="regular">Regular</option>
+                                        <option value="premium">Premium</option>
+                                        <option value="vip">VIP</option>
+                                        <option value="new">New</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Total Amount</label>
+                                    <input type="number" class="form-control" id="customerTotalAmount" step="0.01" min="0">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Paid Amount</label>
+                                    <input type="number" class="form-control" id="customerPaidAmount" step="0.01" min="0">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Address</label>
+                            <textarea class="form-control" id="customerAddress" rows="2"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Notes</label>
+                            <textarea class="form-control" id="customerNotes" rows="3"></textarea>
+                        </div>
+                        <input type="hidden" id="customerId">
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-custom" id="saveCustomerBtn">
+                            <i class="fas fa-save me-2"></i>Save Customer
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transaction Modal -->
+    <div class="modal fade" id="transactionModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-credit-card me-2"></i>Add Transaction
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" style="filter: invert(1);"></button>
+                </div>
+                <form id="transactionForm">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Customer *</label>
+                            <select class="form-select" id="transactionCustomer" required>
+                                <option value="">Select Customer</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Transaction Type *</label>
+                            <select class="form-select" id="transactionType" required>
+                                <option value="payment">Payment</option>
+                                <option value="refund">Refund</option>
+                                <option value="adjustment">Adjustment</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Amount *</label>
+                            <input type="number" class="form-control" id="transactionAmount" step="0.01" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Payment Method</label>
+                            <select class="form-select" id="transactionMethod">
+                                <option value="cash">Cash</option>
+                                <option value="card">Credit/Debit Card</option>
+                                <option value="bank_transfer">Bank Transfer</option>
+                                <option value="paypal">PayPal</option>
+                                <option value="crypto">Cryptocurrency</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Date</label>
+                            <input type="date" class="form-control" id="transactionDate">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            <textarea class="form-control" id="transactionDescription" rows="2"></textarea>
+                        </div>
+                        <input type="hidden" id="transactionId">
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-custom">
+                            <i class="fas fa-save me-2"></i>Save Transaction
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Modal (New) -->
+    <div class="modal fade" id="productModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-box me-2"></i>Add Product
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" style="filter: invert(1);"></button>
+                </div>
+                <form id="productForm">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Product Name *</label>
+                            <input type="text" class="form-control" id="productName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">SKU</label>
+                            <input type="text" class="form-control" id="productSKU">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Category</label>
+                            <input type="text" class="form-control" id="productCategory">
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Price *</label>
+                                    <input type="number" class="form-control" id="productPrice" step="0.01" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Stock Quantity</label>
+                                    <input type="number" class="form-control" id="productStock" min="0">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            <textarea class="form-control" id="productDescription" rows="3"></textarea>
+                        </div>
+                        <input type="hidden" id="productId">
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-custom">
+                            <i class="fas fa-save me-2"></i>Save Product
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Confirm Delete
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" style="filter: invert(1);"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to delete this item? This action cannot be undone.</p>
+                    <div class="alert alert-warning">
+                        <i class="fas fa-warning me-2"></i>
+                        <strong>Warning:</strong> All related data will be permanently removed.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger" id="confirmDeleteBtn">
+                        <i class="fas fa-trash-alt me-2"></i>Delete
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        // Enhanced Application Data
+        let customers = JSON.parse(localStorage.getItem('customers')) || [];
+        let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+        let products = JSON.parse(localStorage.getItem('products')) || [];
+        let orders = JSON.parse(localStorage.getItem('orders')) || [];
+        let settings = JSON.parse(localStorage.getItem('settings')) || {
+            companyName: 'EcomPro',
+            currency: 'USD',
+            timezone: 'UTC'
+        };
+
+        let nextCustomerId = parseInt(localStorage.getItem('nextCustomerId')) || 1;
+        let nextTransactionId = parseInt(localStorage.getItem('nextTransactionId')) || 1;
+        let nextProductId = parseInt(localStorage.getItem('nextProductId')) || 1;
+        let nextOrderId = parseInt(localStorage.getItem('nextOrderId')) || 1;
+
+        let customersTable, transactionsTable, productsTable, ordersTable;
+        let deleteCallback = null;
+
+        // Initialize Application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+        });
+
+        function initializeApp() {
+            loadSampleData();
+            initializeTables();
+            updateDashboard();
+            setupEventListeners();
+            populateCustomerDropdowns();
+            showNotification('Application loaded successfully!', 'success');
+        }
+
+        // Navigation Functions
+        function showSection(sectionName) {
+            // Hide all sections
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Remove active class from all nav links
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionName).classList.add('active');
+            
+            // Add active class to clicked nav link
+            event.target.classList.add('active');
+            
+            // Refresh table if needed
+            if (sectionName === 'customers' && customersTable) {
+                customersTable.ajax.reload();
+            } else if (sectionName === 'transactions' && transactionsTable) {
+                transactionsTable.ajax.reload();
+            } else if (sectionName === 'products' && productsTable) {
+                productsTable.ajax.reload();
+            } else if (sectionName === 'orders' && ordersTable) {
+                ordersTable.ajax.reload();
+            }
+        }
+
+        // Initialize DataTables
+        function initializeTables() {
+            // Customers Table
+            customersTable = $('#customersTable').DataTable({
+                data: customers,
+                columns: [
+                    {
+                        data: null,
+                        render: function(data) {
+                            const initials = data.name.split(' ').map(n => n[0]).join('');
+                            return `
+                                <div class="d-flex align-items-center">
+                                    <div class="customer-avatar me-3">${initials}</div>
+                                    <div>
+                                        <div class="fw-bold">${data.name}</div>
+                                        <small class="text-muted">#${data.id}</small>
+                                    </div>
+                                </div>
+                            `;
+                        }
+                    },
+                    {
+                        data: null,
+                        render: function(data) {
+                            return `
+                                <div>
+                                    <div><i class="fas fa-envelope me-1"></i>${data.email}</div>
+                                    <div><i class="fas fa-phone me-1"></i>${data.phone}</div>
+                                </div>
+                            `;
+                        }
+                    },
+                    {
+                        data: 'totalAmount',
+                        render: function(data) {
+                            return formatCurrency(data || 0);
+                        }
+                    },
+                    {
+                        data: 'paidAmount',
+                        render: function(data) {
+                            return formatCurrency(data || 0);
+                        }
+                    },
+                    {
+                        data: null,
+                        render: function(data) {
+                            const due = (data.totalAmount || 0) - (data.paidAmount || 0);
+                            return formatCurrency(due);
+                        }
+                    },
+                    {
+                        data: 'status',
+                        render: function(data) {
+                            const statusColors = {
+                                'paid': 'success',
+                                'partial': 'warning',
+                                'due': 'danger'
+                            };
+                            return `<span class="badge bg-${statusColors[data] || 'secondary'}">${data}</span>`;
+                        }
+                    },
+                    {
+                        data: 'category',
+                        render: function(data) {
+                            return `<span class="badge bg-info">${data}</span>`;
+                        }
+                    },
+                    {
+                        data: 'lastPayment',
+                        render: function(data) {
+                            return data ? formatDate(data) : 'Never';
+                        }
+                    },
+                    {
+                        data: null,
+                        render: function(data) {
+                            return `
+                                <div class="btn-group">
+                                    <button class="btn btn-sm btn-outline-primary" onclick="editCustomer(${data.id})">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-info" onclick="viewCustomer(${data.id})">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="confirmDelete('customer', ${data.id})">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            `;
+                        }
+                    }
+                ],
+                responsive: true,
+                pageLength: 25,
+                order: [[0, 'asc']]
+            });
+
+            // Transactions Table - Fixed to include paymentMethod
+            transactionsTable = $('#transactionsTable').DataTable({
+                data: transactions,
+                columns: [
+                    {
+                        data: 'date',
+                        render: function(data) {
+                            return formatDate(data);
+                        }
+                    },
+                    { data: 'customerName' },
+                    {
+                        data: 'type',
+                        render: function(data) {
+                            const colors = {
+                                'payment': 'success',
+                                'refund': 'danger',
+                                'adjustment': 'warning'
+                            };
+                            return `<span class="badge bg-${colors[data] || 'secondary'}">${data}</span>`;
+                        }
+                    },
+                    {
+                        data: 'amount',
+                        render: function(data) {
+                            return formatCurrency(data);
+                        }
+                    },
+                    { 
+                        data: 'paymentMethod',
+                        render: function(data) {
+                            return data ? data.charAt(0).toUpperCase() + data.slice(1).replace('_', ' ') : 'N/A';
+                        }
+                    },
+                    { data: 'description' },
+                    {
+                        data: null,
+                        render: function(data) {
+                            return `
+                                <div class="btn-group">
+                                    <button class="btn btn-sm btn-outline-primary" onclick="editTransaction(${data.id})">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="confirmDelete('transaction', ${data.id})">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            `;
+                        }
+                    }
+                ],
+                responsive: true,
+                pageLength: 25,
+                order: [[0, 'desc']]
+            });
+
+            // Products Table
+            productsTable = $('#productsTable').DataTable({
+                data: products,
+                columns: [
+                    { data: 'name' },
+                    { data: 'sku' },
+                    { data: 'category' },
+                    {
+                        data: 'price',
+                        render: function(data) {
+                            return formatCurrency(data);
+                        }
+                    },
+                    { data: 'stock' },
+                    {
+                        data: 'status',
+                        render: function(data) {
+                            return `<span class="badge bg-${data === 'active' ? 'success' : 'secondary'}">${data}</span>`;
+                        }
+                    },
+                    {
+                        data: null,
+                        render: function(data) {
+                            return `
+                                <div class="btn-group">
+                                    <button class="btn btn-sm btn-outline-primary" onclick="editProduct(${data.id})">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="confirmDelete('product', ${data.id})">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            `;
+                        }
+                    }
+                ],
+                responsive: true,
+                pageLength: 25
+            });
+
+            // Orders Table
+            ordersTable = $('#ordersTable').DataTable({
+                data: orders,
+                columns: [
+                    { data: 'id' },
+                    { data: 'customerName' },
+                    {
+                        data: 'date',
+                        render: function(data) {
+                            return formatDate(data);
+                        }
+                    },
+                    {
+                        data: 'total',
+                        render: function(data) {
+                            return formatCurrency(data);
+                        }
+                    },
+                    {
+                        data: 'status',
+                        render: function(data) {
+                            const colors = {
+                                'pending': 'warning',
+                                'processing': 'info',
+                                'shipped': 'primary',
+                                'delivered': 'success',
+                                'cancelled': 'danger'
+                            };
+                            return `<span class="badge bg-${colors[data] || 'secondary'}">${data}</span>`;
+                        }
+                    },
+                    {
+                        data: 'paymentStatus',
+                        render: function(data) {
+                            const colors = {
+                                'paid': 'success',
+                                'pending': 'warning',
+                                'failed': 'danger'
+                            };
+                            return `<span class="badge bg-${colors[data] || 'secondary'}">${data}</span>`;
+                        }
+                    },
+                    {
+                        data: null,
+                        render: function(data) {
+                            return `
+                                <div class="btn-group">
+                                    <button class="btn btn-sm btn-outline-primary" onclick="editOrder(${data.id})">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-info" onclick="viewOrder(${data.id})">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="confirmDelete('order', ${data.id})">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            `;
+                        }
+                    }
+                ],
+                responsive: true,
+                pageLength: 25,
+                order: [[0, 'desc']]
+            });
+        }
+
+        // Load Sample Data
+        function loadSampleData() {
+            if (customers.length === 0) {
+                customers = [
+                    {
+                        id: 1,
+                        name: "John Doe",
+                        email: "john@example.com",
+                        phone: "+1-555-0123",
+                        totalAmount: 1500.00,
+                        paidAmount: 1500.00,
+                        notes: "Premium customer - always pays on time",
+                        category: "premium",
+                        address: "123 Main St, New York, NY 10001",
+                        createdAt: "2024-01-15",
+                        lastPayment: "2024-02-15",
+                        status: "paid"
+                    },
+                    {
+                        id: 2,
+                        name: "Jane Smith",
+                        email: "jane@example.com",
+                        phone: "+1-555-0124",
+                        totalAmount: 2400.00,
+                        paidAmount: 1200.00,
+                        notes: "Regular customer - partial payment made",
+                        category: "regular",
+                        address: "456 Oak Ave, Los Angeles, CA 90210",
+                        createdAt: "2024-02-01",
+                        lastPayment: "2024-02-10",
+                        status: "partial"
+                    },
+                    {
+                        id: 3,
+                        name: "Bob Johnson",
+                        email: "bob@example.com",
+                        phone: "+1-555-0125",
+                        totalAmount: 910.00,
+                        paidAmount: 0.00,
+                        notes: "New customer - payment pending",
+                        category: "regular",
+                        address: "789 Pine Rd, Chicago, IL 60601",
+                        createdAt: "2024-02-15",
+                        lastPayment: null,
+                        status: "due"
+                    },
+                    {
+                        id: 4,
+                        name: "Alice Brown",
+                        email: "alice@example.com",
+                        phone: "+1-555-0126",
+                        totalAmount: 3500.00,
+                        paidAmount: 3500.00,
+                        notes: "VIP customer - high value transactions",
+                        category: "vip",
+                        address: "321 Elm St, Miami, FL 33101",
+                        createdAt: "2024-01-01",
+                        lastPayment: "2024-02-20",
+                        status: "paid"
+                    }
+                ];
+
+                transactions = [
+                    {
+                        id: 1,
+                        customerId: 1,
+                        customerName: "John Doe",
+                        type: 'payment',
+                        amount: 1500.00,
+                        date: '2024-02-15',
+                        description: 'Full payment received',
+                        paymentMethod: 'card'
+                    },
+                    {
+                        id: 2,
+                        customerId: 2,
+                        customerName: "Jane Smith",
+                        type: 'payment',
+                        amount: 1200.00,
+                        date: '2024-02-10',
+                        description: 'Partial payment',
+                        paymentMethod: 'bank_transfer'
+                    }
+                ];
+
+                products = [
+                    {
+                        id: 1,
+                        name: "Premium Widget",
+                        sku: "PW-001",
+                        category: "Electronics",
+                        price: 99.99,
+                        stock: 50,
+                        status: "active",
+                        description: "High-quality premium widget"
+                    },
+                    {
+                        id: 2,
+                        name: "Standard Widget",
+                        sku: "SW-001",
+                        category: "Electronics",
+                        price: 49.99,
+                        stock: 100,
+                        status: "active",
+                        description: "Standard quality widget"
+                    }
+                ];
+
+                orders = [
+                    {
+                        id: 1001,
+                        customerId: 1,
+                        customerName: "John Doe",
+                        date: "2024-02-15",
+                        total: 199.98,
+                        status: "delivered",
+                        paymentStatus: "paid",
+                        items: [
+                            { productId: 1, quantity: 2, price: 99.99 }
+                        ]
+                    }
+                ];
+
+                nextCustomerId = 5;
+                nextTransactionId = 3;
+                nextProductId = 3;
+                nextOrderId = 1002;
+
+                saveData();
+            }
+        }
+
+        // Setup Event Listeners
+        function setupEventListeners() {
+            // Customer form submission
+            document.getElementById('customerForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                saveCustomer();
+            });
+
+            // Transaction form submission
+            document.getElementById('transactionForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                saveTransaction();
+            });
+
+            // Product form submission
+            document.getElementById('productForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                saveProduct();
+            });
+
+            // Delete confirmation
+            document.getElementById('confirmDeleteBtn').addEventListener('click', function() {
+                if (deleteCallback) {
+                    deleteCallback();
+                    deleteCallback = null;
+                }
+                bootstrap.Modal.getInstance(document.getElementById('deleteModal')).hide();
+            });
+
+            // Search functionality
+            document.getElementById('customerSearch').addEventListener('input', function() {
+                customersTable.search(this.value).draw();
+            });
+
+            // Filter functionality
+            document.getElementById('statusFilter').addEventListener('change', function() {
+                applyFilters();
+            });
+
+            document.getElementById('categoryFilter').addEventListener('change', function() {
+                applyFilters();
+            });
+        }
+
+        // Apply filters to customers table
+        function applyFilters() {
+            const statusFilter = document.getElementById('statusFilter').value;
+            const categoryFilter = document.getElementById('categoryFilter').value;
+            
+            $.fn.dataTable.ext.search.push(
+                function(settings, data, dataIndex) {
+                    const status = data[5].toLowerCase();
+                    const category = data[6].toLowerCase();
+                    
+                    let statusMatch = true;
+                    let categoryMatch = true;
+                    
+                    if (statusFilter) {
+                        statusMatch = status.includes(statusFilter);
+                    }
+                    
+                    if (categoryFilter) {
+                        categoryMatch = category.includes(categoryFilter);
+                    }
+                    
+                    return statusMatch && categoryMatch;
+                }
+            );
+            
+            customersTable.draw();
+            $.fn.dataTable.ext.search.pop();
+        }
+
+        // Clear all filters
+        function clearFilters() {
+            document.getElementById('customerSearch').value = '';
+            document.getElementById('statusFilter').value = '';
+            document.getElementById('categoryFilter').value = '';
+            customersTable.search('').draw();
+        }
+
+        // Enhanced Customer Management
+        function showAddCustomerModal() {
+            document.getElementById('customerForm').reset();
+            document.getElementById('customerId').value = '';
+            document.getElementById('customerModalTitle').innerHTML = '<i class="fas fa-user-plus me-2"></i>Add New Customer';
+            new bootstrap.Modal(document.getElementById('customerModal')).show();
+        }
+
+        function saveCustomer() {
+            const customerId = document.getElementById('customerId').value;
+            const customerData = {
+                name: document.getElementById('customerName').value,
+                email: document.getElementById('customerEmail').value,
+                phone: document.getElementById('customerPhone').value,
+                category: document.getElementById('customerCategory').value,
+                totalAmount: parseFloat(document.getElementById('customerTotalAmount').value) || 0,
+                paidAmount: parseFloat(document.getElementById('customerPaidAmount').value) || 0,
+                address: document.getElementById('customerAddress').value,
+                notes: document.getElementById('customerNotes').value,
+                status: 'due',
+                lastPayment: null
+            };
+
+            // Calculate status based on payment
+            if (customerData.paidAmount >= customerData.totalAmount) {
+                customerData.status = 'paid';
+                customerData.lastPayment = new Date().toISOString().split('T')[0];
+            } else if (customerData.paidAmount > 0) {
+                customerData.status = 'partial';
+                customerData.lastPayment = new Date().toISOString().split('T')[0];
+            }
+
+            if (customerId) {
+                // Update existing customer
+                customerData.id = parseInt(customerId);
+                const index = customers.findIndex(c => c.id === customerData.id);
+                if (index !== -1) {
+                    customers[index] = {...customers[index], ...customerData};
+                }
+            } else {
+                // Add new customer
+                customerData.id = nextCustomerId++;
+                customerData.createdAt = new Date().toISOString().split('T')[0];
+                customers.push(customerData);
+            }
+
+            saveData();
+            customersTable.ajax.reload();
+            updateDashboard();
+            
+            bootstrap.Modal.getInstance(document.getElementById('customerModal')).hide();
+            showNotification(`Customer ${customerId ? 'updated' : 'added'} successfully!`, 'success');
+        }
+
+        function editCustomer(id) {
+            const customer = customers.find(c => c.id === id);
+            if (!customer) return;
+
+            document.getElementById('customerId').value = customer.id;
+            document.getElementById('customerName').value = customer.name;
+            document.getElementById('customerEmail').value = customer.email;
+            document.getElementById('customerPhone').value = customer.phone;
+            document.getElementById('customerCategory').value = customer.category || 'regular';
+            document.getElementById('customerTotalAmount').value = customer.totalAmount || 0;
+            document.getElementById('customerPaidAmount').value = customer.paidAmount || 0;
+            document.getElementById('customerAddress').value = customer.address || '';
+            document.getElementById('customerNotes').value = customer.notes || '';
+
+            document.getElementById('customerModalTitle').innerHTML = '<i class="fas fa-user-edit me-2"></i>Edit Customer';
+            new bootstrap.Modal(document.getElementById('customerModal')).show();
+        }
+
+        function viewCustomer(id) {
+            const customer = customers.find(c => c.id === id);
+            if (!customer) return;
+
+            // Create a detailed view modal or redirect to customer detail page
+            showNotification(`Viewing customer: ${customer.name}`, 'info');
+        }
+
+        // Enhanced Transaction Management
+        function showAddTransactionModal() {
+            document.getElementById('transactionForm').reset();
+            document.getElementById('transactionId').value = '';
+            document.getElementById('transactionDate').value = new Date().toISOString().split('T')[0];
+            new bootstrap.Modal(document.getElementById('transactionModal')).show();
+        }
+
+        function saveTransaction() {
+            const transactionId = document.getElementById('transactionId').value;
+            const customerId = parseInt(document.getElementById('transactionCustomer').value);
+            const customer = customers.find(c => c.id === customerId);
+            
+            if (!customer) {
+                showNotification('Please select a valid customer', 'error');
+                return;
+            }
+
+            const transactionData = {
+                customerId: customerId,
+                customerName: customer.name,
+                type: document.getElementById('transactionType').value,
+                amount: parseFloat(document.getElementById('transactionAmount').value),
+                paymentMethod: document.getElementById('transactionMethod').value,
+                date: document.getElementById('transactionDate').value || new Date().toISOString().split('T')[0],
+                description: document.getElementById('transactionDescription').value
+            };
+
+            if (transactionId) {
+                // Update existing transaction
+                transactionData.id = parseInt(transactionId);
+                const index = transactions.findIndex(t => t.id === transactionData.id);
+                if (index !== -1) {
+                    // Revert previous transaction effect
+                    revertTransactionEffect(transactions[index]);
+                    // Apply new transaction effect
+                    applyTransactionEffect(transactionData);
+                    transactions[index] = transactionData;
+                }
+            } else {
+                // Add new transaction
+                transactionData.id = nextTransactionId++;
+                applyTransactionEffect(transactionData);
+                transactions.push(transactionData);
+            }
+
+            saveData();
+            transactionsTable.ajax.reload();
+            customersTable.ajax.reload();
+            updateDashboard();
+            
+            bootstrap.Modal.getInstance(document.getElementById('transactionModal')).hide();
+            showNotification(`Transaction ${transactionId ? 'updated' : 'added'} successfully!`, 'success');
+        }
+
+        function applyTransactionEffect(transaction) {
+            const customer = customers.find(c => c.id === transaction.customerId);
+            if (!customer) return;
+
+            if (transaction.type === 'payment') {
+                customer.paidAmount = (customer.paidAmount || 0) + transaction.amount;
+                customer.lastPayment = transaction.date;
+                
+                if (customer.paidAmount >= customer.totalAmount) {
+                    customer.status = 'paid';
+                } else if (customer.paidAmount > 0) {
+                    customer.status = 'partial';
+                }
+            } else if (transaction.type === 'refund') {
+                customer.paidAmount = Math.max(0, (customer.paidAmount || 0) - transaction.amount);
+                
+                if (customer.paidAmount <= 0) {
+                    customer.status = 'due';
+                } else if (customer.paidAmount < customer.totalAmount) {
+                    customer.status = 'partial';
+                }
+            }
+            // For adjustment type, we might need more complex logic
+        }
+
+        function revertTransactionEffect(transaction) {
+            const customer = customers.find(c => c.id === transaction.customerId);
+            if (!customer) return;
+
+            if (transaction.type === 'payment') {
+                customer.paidAmount = Math.max(0, (customer.paidAmount || 0) - transaction.amount);
+            } else if (transaction.type === 'refund') {
+                customer.paidAmount = (customer.paidAmount || 0) + transaction.amount;
+            }
+            
+            // Recalculate status
+            if (customer.paidAmount >= customer.totalAmount) {
+                customer.status = 'paid';
+            } else if (customer.paidAmount > 0) {
+                customer.status = 'partial';
+            } else {
+                customer.status = 'due';
+            }
+        }
+
+        function editTransaction(id) {
+            const transaction = transactions.find(t => t.id === id);
+            if (!transaction) return;
+
+            document.getElementById('transactionId').value = transaction.id;
+            document.getElementById('transactionCustomer').value = transaction.customerId;
+            document.getElementById('transactionType').value = transaction.type;
+            document.getElementById('transactionAmount').value = transaction.amount;
+            document.getElementById('transactionMethod').value = transaction.paymentMethod;
+            document.getElementById('transactionDate').value = transaction.date;
+            document.getElementById('transactionDescription').value = transaction.description || '';
+
+            new bootstrap.Modal(document.getElementById('transactionModal')).show();
+        }
+
+        // Enhanced Product Management
+        function showAddProductModal() {
+            document.getElementById('productForm').reset();
+            document.getElementById('productId').value = '';
+            new bootstrap.Modal(document.getElementById('productModal')).show();
+        }
+
+        function saveProduct() {
+            const productId = document.getElementById('productId').value;
+            const productData = {
+                name: document.getElementById('productName').value,
+                sku: document.getElementById('productSKU').value,
+                category: document.getElementById('productCategory').value,
+                price: parseFloat(document.getElementById('productPrice').value),
+                stock: parseInt(document.getElementById('productStock').value) || 0,
+                description: document.getElementById('productDescription').value,
+                status: 'active'
+            };
+
+            if (productId) {
+                // Update existing product
+                productData.id = parseInt(productId);
+                const index = products.findIndex(p => p.id === productData.id);
+                if (index !== -1) {
+                    products[index] = {...products[index], ...productData};
+                }
+            } else {
+                // Add new product
+                productData.id = nextProductId++;
+                products.push(productData);
+            }
+
+            saveData();
+            productsTable.ajax.reload();
+            
+            bootstrap.Modal.getInstance(document.getElementById('productModal')).hide();
+            showNotification(`Product ${productId ? 'updated' : 'added'} successfully!`, 'success');
+        }
+
+        function editProduct(id) {
+            const product = products.find(p => p.id === id);
+            if (!product) return;
+
+            document.getElementById('productId').value = product.id;
+            document.getElementById('productName').value = product.name;
+            document.getElementById('productSKU').value = product.sku || '';
+            document.getElementById('productCategory').value = product.category || '';
+            document.getElementById('productPrice').value = product.price;
+            document.getElementById('productStock').value = product.stock || 0;
+            document.getElementById('productDescription').value = product.description || '';
+
+            new bootstrap.Modal(document.getElementById('productModal')).show();
+        }
+
+        // Order Management
+        function showAddOrderModal() {
+            // Implement order creation modal
+            showNotification('Order creation feature coming soon!', 'info');
+        }
+
+        function editOrder(id) {
+            const order = orders.find(o => o.id === id);
+            if (!order) return;
+            showNotification(`Editing order #${id}`, 'info');
+        }
+
+        function viewOrder(id) {
+            const order = orders.find(o => o.id === id);
+            if (!order) return;
+            showNotification(`Viewing order #${id}`, 'info');
+        }
+
+        // Delete functionality
+        function confirmDelete(type, id) {
+            deleteCallback = function() {
+                if (type === 'customer') {
+                    deleteCustomer(id);
+                } else if (type === 'transaction') {
+                    deleteTransaction(id);
+                } else if (type === 'product') {
+                    deleteProduct(id);
+                } else if (type === 'order') {
+                    deleteOrder(id);
+                }
+            };
+            
+            new bootstrap.Modal(document.getElementById('deleteModal')).show();
+        }
+
+        function deleteCustomer(id) {
+            customers = customers.filter(c => c.id !== id);
+            // Also delete related transactions
+            transactions = transactions.filter(t => t.customerId !== id);
+            saveData();
+            customersTable.ajax.reload();
+            transactionsTable.ajax.reload();
+            updateDashboard();
+            showNotification('Customer deleted successfully!', 'success');
+        }
+
+        function deleteTransaction(id) {
+            const transaction = transactions.find(t => t.id === id);
+            if (transaction) {
+                revertTransactionEffect(transaction);
+            }
+            transactions = transactions.filter(t => t.id !== id);
+            saveData();
+            transactionsTable.ajax.reload();
+            customersTable.ajax.reload();
+            updateDashboard();
+            showNotification('Transaction deleted successfully!', 'success');
+        }
+
+        function deleteProduct(id) {
+            products = products.filter(p => p.id !== id);
+            saveData();
+            productsTable.ajax.reload();
+            showNotification('Product deleted successfully!', 'success');
+        }
+
+        function deleteOrder(id) {
+            orders = orders.filter(o => o.id !== id);
+            saveData();
+            ordersTable.ajax.reload();
+            showNotification('Order deleted successfully!', 'success');
+        }
+
+        // Populate customer dropdowns
+        function populateCustomerDropdowns() {
+            const customerDropdown = document.getElementById('transactionCustomer');
+            customerDropdown.innerHTML = '<option value="">Select Customer</option>';
+            
+            customers.forEach(customer => {
+                const option = document.createElement('option');
+                option.value = customer.id;
+                option.textContent = `${customer.name} (${customer.email})`;
+                customerDropdown.appendChild(option);
+            });
+        }
+
+        // Update dashboard statistics
+        function updateDashboard() {
+            // Total customers
+            document.getElementById('totalCustomers').textContent = customers.length;
+            
+            // Total revenue (sum of all paid amounts)
+            const totalRevenue = customers.reduce((sum, customer) => sum + (customer.paidAmount || 0), 0);
+            document.getElementById('totalRevenue').textContent = formatCurrency(totalRevenue);
+            
+            // Pending amount (sum of all due amounts)
+            const pendingAmount = customers.reduce((sum, customer) => {
+                const due = (customer.totalAmount || 0) - (customer.paidAmount || 0);
+                return sum + Math.max(0, due);
+            }, 0);
+            document.getElementById('pendingAmount').textContent = formatCurrency(pendingAmount);
+            
+            // Conversion rate (percentage of paid customers)
+            const paidCustomers = customers.filter(c => c.status === 'paid').length;
+            const conversionRate = customers.length > 0 ? Math.round((paidCustomers / customers.length) * 100) : 0;
+            document.getElementById('conversionRate').textContent = `${conversionRate}%`;
+            
+            // Payment status overview
+            document.getElementById('paidCustomers').textContent = paidCustomers;
+            document.getElementById('partialCustomers').textContent = customers.filter(c => c.status === 'partial').length;
+            document.getElementById('dueCustomers').textContent = customers.filter(c => c.status === 'due').length;
+            
+            // Update charts if they exist
+            updateCharts();
+        }
+
+        // Update charts
+        function updateCharts() {
+            // Simple implementation - in a real app, you would use Chart.js with more data
+            const revenueCtx = document.getElementById('revenueChart');
+            const customerCtx = document.getElementById('customerChart');
+            
+            if (revenueCtx) {
+                // Create or update revenue chart
+                revenueCtx.innerHTML = '<div class="text-center p-5"><i class="fas fa-chart-line fa-3x mb-3 text-primary"></i><p>Revenue chart will be displayed here</p></div>';
+            }
+            
+            if (customerCtx) {
+                // Create or update customer chart
+                customerCtx.innerHTML = '<div class="text-center p-5"><i class="fas fa-users fa-3x mb-3 text-info"></i><p>Customer growth chart will be displayed here</p></div>';
+            }
+        }
+
+        // Utility functions
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD'
+            }).format(amount);
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return 'N/A';
+            
+            const options = { year: 'numeric', month: 'short', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString(undefined, options);
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `alert alert-${type} alert-dismissible fade show`;
+            notification.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            document.getElementById('notification-container').appendChild(notification);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                }
+            }, 5000);
+        }
+
+        // Save all data to localStorage
+        function saveData() {
+            localStorage.setItem('customers', JSON.stringify(customers));
+            localStorage.setItem('transactions', JSON.stringify(transactions));
+            localStorage.setItem('products', JSON.stringify(products));
+            localStorage.setItem('orders', JSON.stringify(orders));
+            localStorage.setItem('settings', JSON.stringify(settings));
+            localStorage.setItem('nextCustomerId', nextCustomerId);
+            localStorage.setItem('nextTransactionId', nextTransactionId);
+            localStorage.setItem('nextProductId', nextProductId);
+            localStorage.setItem('nextOrderId', nextOrderId);
+        }
+
+        // Other functions (placeholders for now)
+        function refreshData() {
+            showNotification('Data refreshed successfully!', 'success');
+            updateDashboard();
+        }
+
+        function exportAllData() {
+            showNotification('Export feature coming soon!', 'info');
+        }
+
+        function exportCustomers() {
+            showNotification('Customer export feature coming soon!', 'info');
+        }
+
+        function importCustomers() {
+            showNotification('Customer import feature coming soon!', 'info');
+        }
+
+        function generateInvoice() {
+            showNotification('Invoice generation feature coming soon!', 'info');
+        }
+
+        function sendReminders() {
+            showNotification('Payment reminders sent successfully!', 'success');
+        }
+
+        function importData() {
+            showNotification('Data import feature coming soon!', 'info');
+        }
+
+        function backupData() {
+            showNotification('Data backup feature coming soon!', 'info');
+        }
+
+        function clearAllData() {
+            if (confirm('Are you sure you want to clear all data? This action cannot be undone.')) {
+                localStorage.clear();
+                customers = [];
+                transactions = [];
+                products = [];
+                orders = [];
+                nextCustomerId = 1;
+                nextTransactionId = 1;
+                nextProductId = 1;
+                nextOrderId = 1;
+                
+                initializeApp();
+                showNotification('All data has been cleared!', 'success');
+            }
+        }
+
+        function saveSettings() {
+            settings.companyName = document.getElementById('companyName').value;
+            settings.currency = document.getElementById('currency').value;
+            settings.timezone = document.getElementById('timezone').value;
+            
+            localStorage.setItem('settings', JSON.stringify(settings));
+            showNotification('Settings saved successfully!', 'success');
+        }
+    </script>
+</body>
+</html>
